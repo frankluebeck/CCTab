@@ -40,9 +40,21 @@ WITH_FLINT=auto
 # remember the arguments, so that the Makefile can re-run us if needed;
 # each argument is wrapped into single quotes, embedded single quotes are
 # escaped as '\''
+remember () {
+  CONFIGURE_ARGS="$CONFIGURE_ARGS '$(printf '%s' "$1" | sed "s/'/'\\\\''/g")'"
+}
+
+# the Makefile re-runs us without these variables in the environment, so
+# remember those which are set as arguments; they come first, as a real
+# argument overrides the environment
 CONFIGURE_ARGS=
+test -z "${CC+set}"         || remember "CC=$CC"
+test -z "${CFLAGS+set}"     || remember "CFLAGS=$CFLAGS"
+test -z "${CPPFLAGS+set}"   || remember "CPPFLAGS=$CPPFLAGS"
+test -z "${LDFLAGS+set}"    || remember "LDFLAGS=$LDFLAGS"
+test -z "${FLINT_LIBS+set}" || remember "FLINT_LIBS=$FLINT_LIBS"
 for arg in "$@" ; do
-  CONFIGURE_ARGS="$CONFIGURE_ARGS '$(printf '%s' "$arg" | sed "s/'/'\\\\''/g")'"
+  remember "$arg"
 done
 
 while test "$#" -ge 1 ; do
@@ -103,9 +115,9 @@ fi
 
 # Locating FLINT: an explicit --with-flint=PREFIX wins, otherwise we try
 # pkg-config, otherwise we hope that the compiler finds FLINT on its own.
+# FLINT_LIBS given by the user always wins.
 FLINT_CPPFLAGS=
 FLINT_LDFLAGS=
-FLINT_LIBS=${FLINT_LIBS:-"-lflint -lgmp"}
 if test "$WITH_FLINT" != no ; then
   if test -n "$FLINTPATH" ; then
     FLINT_CPPFLAGS="-I$FLINTPATH/include"
@@ -113,10 +125,13 @@ if test "$WITH_FLINT" != no ; then
   elif pkg-config --exists flint > /dev/null 2>&1 ; then
     FLINT_CPPFLAGS=$(pkg-config --cflags flint)
     FLINT_LDFLAGS=$(pkg-config --libs-only-L flint)
-    FLINT_LIBS=$(pkg-config --libs-only-l flint)
+    FLINT_LIBS=${FLINT_LIBS:-$(pkg-config --libs-only-l flint)}
     echo "Found FLINT via pkg-config."
   fi
+fi
+FLINT_LIBS=${FLINT_LIBS:-"-lflint -lgmp"}
 
+if test "$WITH_FLINT" != no ; then
   # verify that we can actually compile and link against FLINT
   cat > conftest.c <<EOF
 #include <flint/flint.h>
@@ -156,9 +171,13 @@ escape () {
   printf '%s' "$1" | sed -e 's/[\\&|]/\\&/g' -e 's/\$/$$/g'
 }
 
+# make splits the arguments of `include` and prerequisites at spaces, unless
+# these are escaped by a backslash
+GAPPATH_MAKE=$(printf '%s' "$GAPPATH" | sed 's/ /\\ /g')
+
 # Creating Makefile
 sed \
-    -e "s|@GAPPATH@|$(escape "$GAPPATH")|g" \
+    -e "s|@GAPPATH@|$(escape "$GAPPATH_MAKE")|g" \
     -e "s|@CC@|$(escape "$CC")|g" \
     -e "s|@CFLAGS@|$(escape "$CFLAGS")|g" \
     -e "s|@CPPFLAGS@|$(escape "$CPPFLAGS")|g" \

@@ -1,6 +1,7 @@
 # makefile prototype for the CCTab package (assuming GAP >= 4.12) Frank Lübeck
 
-# GAPPATH is found in `configure`, GAParch, GAP and GAC are set in sysinfo.gap
+# GAPPATH is found in `configure`, GAParch, GAP and GAC are set in sysinfo.gap;
+# the values of GAP and GAC include double quotes, so recipes do not add any
 GAPPATH=@GAPPATH@
 include $(GAPPATH)/sysinfo.gap
 
@@ -81,6 +82,8 @@ docclean:
 test:
 	$(GAP) -b -q -r < tst/testall.g
 
-# regenerate Makefile if any of its inputs changed
+# regenerate Makefile if any of its inputs changed; the variables are unset
+# because make exports its own values for them, which `configure` would take
+# for the user's choice
 Makefile: configure Makefile.in $(GAPPATH)/sysinfo.gap
-	./configure @CONFIGURE_ARGS@
+	unset CC CFLAGS CPPFLAGS LDFLAGS FLINT_LIBS; ./configure @CONFIGURE_ARGS@
