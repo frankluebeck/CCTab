@@ -1,5 +1,10 @@
     CHANGES file: will mention important changes between releases
 
+Changes 0.5.1 -> 0.5.2
+
+- Fix a compatibility problem with classical groups from the library,
+  generated with IsPlistMatrixRep filter.
+
 Changes 0.5 -> 0.5.1
 
 - Removed used name 'Spin', use 'WallSpinGroup' instead.

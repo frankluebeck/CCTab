@@ -59,6 +59,8 @@
 ##  table (status "ERROR") and do not stop the run.
 ##
 
+LoadPackage("CCTab");
+
 BindGlobal("WALLTEST_Kinds", ["GL", "SL", "GU", "SU", "Sp", "GO", "SO",
         "Omega", "CSp", "CGO", "CGU", "Spin"]);
 

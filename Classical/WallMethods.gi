@@ -133,6 +133,8 @@ BindGlobal( "WALL_ClassesFromInvariants", function( G, K, invs, repfun, sizefun 
   one := One( G );
   for inv in invs do
     x := ImmutableMatrix( K, repfun( inv ) );
+    # maybe we need to adjust the representation to that of group elements
+    x := Matrix(x, one);
     cl := ConjugacyClass( G, x );
     SetSize( cl, sizefun( inv ) );
     SetWallClassInvariant( cl, inv );
