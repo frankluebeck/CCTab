@@ -9,7 +9,7 @@ SetPackageInfo( rec(
 
 PackageName := "CCTab",
 Subtitle := "Constructing character tables",
-Version := "0.5.2",
+Version := "0.5.dev",
 Date := "17/12/2026",
 License := "GPL-3.0-or-later",
 
@@ -35,7 +35,7 @@ PackageWWWHome :="https://www.math.rwth-aachen.de/~Frank.Luebeck/gap/CCTab/",
 
 PackageInfoURL := Concatenation( ~.PackageWWWHome, "PackageInfo.g" ),
 README_URL     := Concatenation( ~.PackageWWWHome, "README.md" ),
-ArchiveURL     := Concatenation( ~.PackageWWWHome, "CCTab-0.5.2"),
+ArchiveURL     := Concatenation( ~.PackageWWWHome, "CCTab-0.5.dev"),
 
 ArchiveFormats := ".tar.gz",
 
